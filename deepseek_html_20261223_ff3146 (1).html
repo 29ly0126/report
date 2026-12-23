@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科华数据 · 个股分析</title>
+<style>
+:root{
+  --bg:#F6F7F9;
+  --surface:#FFFFFF;
+  --ink:#0E1B2A;
+  --ink-2:#46586B;
+  --ink-3:#8296A8;
+  --line:#E3E8EE;
+  --primary:#1B4B7A;
+  --primary-dark:#12324F;
+  --primary-soft:#EAF1F8;
+  --accent:#B4692E;
+  --accent-soft:#FBF1E7;
+  --green:#0F766E;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.18);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:650;font-size:15px}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.brand-name em{font-style:normal;color:var(--ink-3);font-weight:500;font-size:12px;margin-left:6px;letter-spacing:.04em}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--ink-2);text-decoration:none;font-size:13px;padding:7px 11px;border-radius:8px;white-space:nowrap;transition:background .18s,color .18s}
+.nav-links a:hover{background:var(--primary-soft);color:var(--primary)}
+
+/* ---------- hero ---------- */
+.hero{background:var(--surface);border-bottom:1px solid var(--line);padding:72px 0 56px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);font-weight:650}
+.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.08;margin:14px 0 18px;letter-spacing:-.025em}
+.lede{font-size:18px;line-height:1.65;color:var(--ink-2);max-width:720px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta-pill{font-size:12px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.stat-label{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.stat-value{font-size:26px;font-weight:650;margin-top:6px;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-value small{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:4px}
+.stat-delta{font-size:12px;margin-top:6px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.delta-up{color:var(--green)}
+.delta-down{color:var(--accent)}
+
+/* ---------- sections ---------- */
+.section{padding:64px 0}
+section[id]{scroll-margin-top:76px}
+.section-head{margin-bottom:28px}
+.section-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:650}
+.section-title{font-size:clamp(22px,3vw,28px);margin:8px 0 12px;letter-spacing:-.015em}
+.section-desc{color:var(--ink-2);max-width:780px;font-size:15px}
+
+/* ---------- cards ---------- */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.pricing-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.pricing-card h3{font-size:15px;margin-bottom:10px}
+.pricing-card .tag{display:inline-block;font-size:11px;letter-spacing:.06em;color:var(--primary);background:var(--primary-soft);border-radius:6px;padding:3px 8px;margin-bottom:12px}
+.pricing-card p{font-size:14px;color:var(--ink-2);line-height:1.75}
+
+.summary-note{
+  margin-top:24px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--primary);
+  border-radius:var(--radius);padding:22px 26px;font-size:15px;line-height:1.85;color:var(--ink-2);
+}
+.summary-note b{color:var(--ink);font-weight:650}
+
+/* ---------- 三方定价 + 因果链 ---------- */
+.party-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flow-cue{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--ink-3);font-size:12px;letter-spacing:.08em}
+.flow-cue::before,.flow-cue::after{content:"";flex:1;height:1px;background:var(--line)}
+.outcome{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow)}
+.outcome-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:650;margin-bottom:10px}
+.outcome h3{font-size:17px;margin-bottom:10px}
+.outcome p{font-size:14.5px;color:var(--ink-2);line-height:1.8;max-width:860px}
+.outcome p + p{margin-top:10px}
+
+.causal{margin-top:22px;display:flex;flex-direction:column;gap:0}
+.causal-step{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:18px 22px;box-shadow:var(--shadow);position:relative;
+}
+.causal-step .step-label{
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:650;
+  color:var(--primary);margin-bottom:6px;
+}
+.causal-step.step-result{border-left:3px solid var(--primary);background:var(--primary-soft)}
+.causal-step.step-result .step-label{color:var(--primary)}
+.causal-step.step-final{border-left:3px solid var(--accent);background:var(--accent-soft)}
+.causal-step.step-final .step-label{color:var(--accent)}
+.causal-step p{font-size:14.5px;color:var(--ink-2);line-height:1.8;max-width:860px}
+.causal-step p b{color:var(--ink);font-weight:650}
+.causal-arrow{
+  display:flex;justify-content:center;align-items:center;height:34px;color:var(--ink-3);
+}
+.causal-arrow svg{width:18px;height:18px}
+
+/* ---------- charts ---------- */
+.chart-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.chart-head-main{display:flex;flex-direction:column;gap:5px}
+.chart-title{font-size:14px;font-weight:600;color:var(--ink)}
+.chart-look{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.5}
+.chart-look b{font-weight:600;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);padding:1px 7px;border-radius:6px;font-size:11.5px}
+.chart-value{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.chart-body{position:relative;margin-top:8px}
+.chart-note{font-size:12px;color:var(--ink-3);margin-top:10px;line-height:1.6}
+.tip{
+  position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;
+  padding:5px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-140%);
+  opacity:0;transition:opacity .12s;z-index:99;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- tabs ---------- */
+.tabs-scroll{overflow-x:auto;scrollbar-width:none;margin-bottom:22px}
+.tabs-scroll::-webkit-scrollbar{display:none}
+.tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tab{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-size:13px;color:var(--ink-2);cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .18s,color .18s}
+.tab:hover{color:var(--primary)}
+.tab.is-active{background:var(--primary);color:#fff}
+.tab-panel{display:none}
+.tab-panel.is-active{display:grid;gap:16px}
+
+/* ---------- dimension cards ---------- */
+.dim-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.dim-head{display:flex;align-items:flex-start;gap:14px}
+.dim-no{font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:8px;padding:5px 8px;line-height:1;margin-top:4px;flex:none;font-variant-numeric:tabular-nums}
+.dim-title{font-size:17px;line-height:1.4}
+.dim-lead{margin-top:14px;font-size:15px;font-weight:600;color:var(--primary-dark);line-height:1.6;max-width:860px}
+.dim-body{margin-top:10px;font-size:14.5px;color:var(--ink-2);line-height:1.78;max-width:860px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.chip b{color:var(--ink);font-weight:650;margin-left:5px}
+.dim-toggle{margin-top:16px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--primary);background:transparent;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.dim-toggle:hover{text-decoration:underline}
+.dim-toggle svg{transition:transform .18s}
+.dim-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dim-table{margin-top:14px}
+.dim-table-note{font-size:11.5px;color:var(--ink-3);margin-bottom:8px}
+
+.table-wrap{
+  border:1px solid var(--line);border-radius:10px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;background:var(--surface);
+}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:880px}
+thead th{
+  background:var(--bg);color:var(--ink-2);font-weight:600;text-align:right;
+  padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px;
+}
+thead th:first-child{text-align:left}
+tbody td{
+  padding:8px 9px;text-align:right;border-bottom:1px solid var(--line);
+  color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+tbody td:first-child{text-align:left;color:var(--ink);font-weight:500}
+tbody tr:last-child td{border-bottom:0}
+thead th:first-child,tbody td:first-child{
+  position:sticky;left:0;z-index:1;background:var(--surface);
+  box-shadow:1px 0 0 var(--line);min-width:132px;
+}
+thead th:first-child{background:var(--bg);z-index:2}
+
+/* ---------- anchors ---------- */
+.anchor-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.anchor-no{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:5px 8px;display:inline-block;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.anchor-card h3{font-size:15px;margin-bottom:8px}
+.anchor-card p{font-size:14px;color:var(--ink-2);line-height:1.75}
+
+/* ---------- verdict ---------- */
+.verdict{background:var(--primary-dark);border-radius:20px;padding:40px;color:#fff}
+.verdict .section-kicker{color:#8FB6D6}
+.verdict h2{font-size:clamp(22px,3vw,28px);margin:10px 0 16px;color:#fff}
+.verdict p{font-size:15px;line-height:1.9;color:#C7D8E8;max-width:820px}
+.verdict p + p{margin-top:14px}
+.verdict strong{color:#fff;font-weight:650}
+
+/* ---------- footer ---------- */
+.footer{border-top:1px solid var(--line);padding:36px 0 56px;margin-top:16px}
+.footer p{font-size:12.5px;color:var(--ink-3);line-height:1.8;max-width:820px}
+.footer-meta{margin-top:10px;color:var(--ink-2);font-weight:500}
+
+/* ---------- to top ---------- */
+.to-top{
+  position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+  display:grid;place-items:center;cursor:pointer;color:var(--primary);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{transform:translateY(-2px)}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .party-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .wrap{padding:0 16px}
+  .topbar-inner{padding:0 16px}
+  .hero{padding:48px 0 40px}
+  .section{padding:48px 0}
+  .dim-card{padding:20px}
+  .pricing-card{padding:20px}
+  .verdict{padding:28px 22px}
+  .stat-value{font-size:22px}
+  .lede{font-size:16px}
+  .nav-links a{padding:6px 9px;font-size:12px}
+  .brand-name em{display:none}
+  .causal-step{padding:16px 18px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">科</span>
+      <span class="brand-name">科华数据<em>002335</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#summary">核心判断</a>
+      <a href="#metrics">关键指标</a>
+      <a href="#dimensions">17 维分析</a>
+      <a href="#anchors">跟踪锚点</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">个股深度分析 · 数据截至 2025A</div>
+    <h1>科华数据</h1>
+    <p class="lede">一家主业真实、现金流真实、但增长质量正在变薄的 B 端重资产企业。</p>
+    <div class="hero-meta">
+      <span class="meta-pill">智算中心 43.17%</span>
+      <span class="meta-pill">清洁能源 46.56%</span>
+      <span class="meta-pill">UPS 全球份额领先</span>
+      <span class="meta-pill">储能 PCS 出货量前列</span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-label">营业收入</div>
+        <div class="stat-value">81.60<small>亿元</small></div>
+        <div class="stat-delta delta-up">同比 +1.57%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">净利润</div>
+        <div class="stat-value">4.29<small>亿元</small></div>
+        <div class="stat-delta delta-up">同比 +30.63%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">经营现金流</div>
+        <div class="stat-value">11.62<small>亿元</small></div>
+        <div class="stat-delta delta-down">同比 −23.14%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">市盈率</div>
+        <div class="stat-value">46.14<small>倍</small></div>
+        <div class="stat-delta">市值 286.21 亿元</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 核心判断 ================= -->
+<section class="section" id="summary">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-kicker">核心判断</div>
+      <h2 class="section-title">竞争力正在被三方重新定价</h2>
+      <p class="section-desc">这家公司的真实矛盾，不在于"有没有竞争力"，而在于"竞争力正在被谁定价"。三方各自定价，叠加之后，结果落在同一张利润表上。</p>
+    </div>
+
+    <!-- 三方：并列 -->
+    <div class="party-grid">
+      <div class="pricing-card">
+        <span class="tag">下游客户</span>
+        <h3>用占款定价</h3>
+        <p>收入每增长 1 块钱，留在客户那里的钱增长得更快。应收款项占收入比由 39.37% 连续升至 45.60%、49.89%。</p>
+      </div>
+      <div class="pricing-card">
+        <span class="tag">上游供应商</span>
+        <h3>用账期定价</h3>
+        <p>结算方式从"拖账"转向"开汇票"。应付票据占比由 38.72% 升至 64.31%，无息占款变成刚性兑付。</p>
+      </div>
+      <div class="pricing-card">
+        <span class="tag">资本市场</span>
+        <h3>用转型预期定价</h3>
+        <p>46 倍 PE 买的是"液冷 + 储能出海"的期权，不是当前 1.57% 的营收增速。</p>
+      </div>
+    </div>
+
+    <!-- 汇聚关系 -->
+    <div class="flow-cue" aria-hidden="true"><span>三方定价叠加</span></div>
+
+    <!-- 结果：落在利润表 -->
+    <div class="outcome">
+      <div class="outcome-label">共同结果</div>
+      <h3>利润表被折旧与减值重新定价</h3>
+      <p>下游占款让应收膨胀、现金回收变慢；上游账期从商业信用转向银行汇票、到期兑付更刚性；资本市场用转型预期给出估值，也提高了对兑现的要求。三者叠加，最终落到利润表上：每年 6–7 亿折旧摊销在"制造"现金流的同时"销毁"利润表，2025 年另有 2.19 亿减值吞掉约一半归母净利润。</p>
+      <p>这是重资产模式的结构性代价，不随收入波动——它不是与三方并列的第四方，而是三方定价共同作用后的结果。</p>
+    </div>
+
+    <!-- 因果链 -->
+    <div class="causal">
+      <div class="causal-step">
+        <div class="step-label">第一步 · 共同结果</div>
+        <p>三方定价共同作用后，直接形成三件事同时发生：<b>用更宽松的结算条件维持收入规模，用减值和折旧消化重资产代价，用提高分红比例（60.07%）对冲现金流下滑的观感。</b></p>
+      </div>
+
+      <div class="causal-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+      </div>
+
+      <div class="causal-step step-result">
+        <div class="step-label">第二步 · 同一方向</div>
+        <p>这三件事指向同一个方向——<b>经营层面的自由现金流创造能力在收窄，财务层面的腾挪空间在变薄。</b></p>
+      </div>
+
+      <div class="causal-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+      </div>
+
+      <div class="causal-step step-final">
+        <div class="step-label">第三步 · 最终判断</div>
+        <p>因此，公司不是"变差了"，而是<b>从扩张期的进攻姿态，被迫切换到守成期的调度姿态</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 关键指标 ================= -->
+<section class="section" id="metrics">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-kicker">关键指标</div>
+      <h2 class="section-title">四条曲线看清十年变化</h2>
+      <p class="section-desc">毛利率一路下台阶、经营现金流冲高回落、应收占收入比重新抬头、应付占成本比触及高位。</p>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-head-main">
+            <span class="chart-title">整体毛利率</span>
+            <div class="chart-look"><b>产品/业务的赚钱能力与定价权</b></div>
+          </div>
+          <span class="chart-value">24.56%</span>
+        </div>
+        <div class="chart-body" id="chart-margin"></div>
+        <p class="chart-note">2016 年 37.25% → 2025 年 24.56%，十年连续下台阶。</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-head-main">
+            <span class="chart-title">经营活动现金流</span>
+            <div class="chart-look"><b>真实造血能力与利润含金量</b></div>
+          </div>
+          <span class="chart-value">11.62 亿</span>
+        </div>
+        <div class="chart-body" id="chart-cash"></div>
+        <p class="chart-note">2022 年见顶 15.95 亿后回落，2025 年同比下降 23.14%。</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-head-main">
+            <span class="chart-title">应收款项 ÷ 销售收入</span>
+            <div class="chart-look"><b>下游占款与回款质量</b></div>
+          </div>
+          <span class="chart-value">49.89%</span>
+        </div>
+        <div class="chart-body" id="chart-ar"></div>
+        <p class="chart-note">2023 年低点 39.37%，两年抬升超 10 个百分点。</p>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-head-main">
+            <span class="chart-title">应付款项 ÷ 销货成本</span>
+            <div class="chart-look"><b>上游占款与供应链杠杆</b></div>
+          </div>
+          <span class="chart-value">82.67%</span>
+        </div>
+        <div class="chart-body" id="chart-ap"></div>
+        <p class="chart-note">2024–2025 年跃升至 70%–80% 以上，供应链占款接近极限。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 17 维分析 ================= -->
+<section class="section" id="dimensions">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-kicker">逐项拆解</div>
+      <h2 class="section-title">17 个维度</h2>
+      <p class="section-desc">按产业链、利润结构、现金流、市场价值四组归类。每张卡片可展开查看 2016A–2025A 完整十年数据表，表格可横向滑动，首列指标名固定。</p>
+    </div>
+
+    <div class="tabs-scroll">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" type="button" data-tab="chain">产业链与资产效率</button>
+        <button class="tab" type="button" data-tab="profit">收入、毛利与利润结构</button>
+        <button class="tab" type="button" data-tab="cash">现金流与股东权益</button>
+        <button class="tab" type="button" data-tab="market">市场价值与融资顺序</button>
+      </div>
+    </div>
+
+    <!-- ---------- TAB 1 ---------- -->
+    <div class="tab-panel is-active" data-panel="chain">
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">01</span>
+          <h3 class="dim-title">从销售收款方式，看企业竞争力</h3>
+        </div>
+        <p class="dim-lead">收入每增长 1 块钱，留在客户那里的钱增长得更快。</p>
+        <p class="dim-body">应收款项从 2023 年的 32.05 亿元增至 2025 年的 40.71 亿元，占当年收入的比例由 39.37% 连续升至 45.60%、49.89%。2025 年应收账款净额增加 2.62 亿元、应收票据净额增加 2.76 亿元，两项共同推高应收余额。这不是简单的"B 端客户强势"，而是公司在用资产负债表为下游的付款节奏买单。</p>
+        <div class="chips">
+          <span class="chip">应收款项<b>40.71 亿元</b></span>
+          <span class="chip">应收 ÷ 收入<b>49.89%</b></span>
+          <span class="chip">富余现金<b>8.86 亿元</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>富余现金（亿元）</td><td>13.35</td><td>9.43</td><td>7.29</td><td>5.68</td><td>6.89</td><td>4.31</td><td>4.95</td><td>7.27</td><td>8.43</td><td>8.86</td></tr>
+                <tr><td>应收票据净额（亿元）</td><td>0.50</td><td>1.09</td><td>1.27</td><td>0.14</td><td>0.27</td><td>0.59</td><td>0.82</td><td>0.54</td><td>0.75</td><td>3.51</td></tr>
+                <tr><td>应收账款净额（亿元）</td><td>8.32</td><td>11.19</td><td>15.03</td><td>16.12</td><td>17.04</td><td>20.58</td><td>20.84</td><td>27.92</td><td>32.10</td><td>34.72</td></tr>
+                <tr><td>应收票据占比</td><td>6.02%</td><td>9.72%</td><td>8.46%</td><td>0.90%</td><td>1.57%</td><td>2.89%</td><td>3.92%</td><td>1.94%</td><td>2.33%</td><td>10.11%</td></tr>
+                <tr><td>应收款项（亿元）</td><td>8.82</td><td>12.27</td><td>16.30</td><td>17.09</td><td>18.44</td><td>22.62</td><td>23.01</td><td>32.05</td><td>35.37</td><td>40.71</td></tr>
+                <tr><td>应收款项 ÷ 销售收入</td><td>51.76%</td><td>50.87%</td><td>47.44%</td><td>44.17%</td><td>44.24%</td><td>46.48%</td><td>40.73%</td><td>39.37%</td><td>45.60%</td><td>49.89%</td></tr>
+                <tr><td>预收账款（亿元）</td><td>0.75</td><td>0.90</td><td>1.26</td><td>1.42</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                <tr><td>预收账款 ÷ 销售收入</td><td>4.39%</td><td>3.75%</td><td>3.67%</td><td>3.67%</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">02</span>
+          <h3 class="dim-title">从企业存货购销环节中的地位看存货质量</h3>
+        </div>
+        <p class="dim-lead">采购端极度强势，但强势的性质正在变化。</p>
+        <p class="dim-body">应付款项占销货成本比重在 2024–2025 年跃升至 77.05%、82.67%，大量采取"先货后款"；预付账款常年徘徊在 3% 以下（2025 年仅 0.55%），无需向上游垫资。公司面临下游高应收与上游高应付并存的"两头挤"，靠极强的供应链占款能力实现资金链平衡。</p>
+        <div class="chips">
+          <span class="chip">应付款项<b>51.15 亿元</b></span>
+          <span class="chip">应付 ÷ 成本<b>82.67%</b></span>
+          <span class="chip">预付 ÷ 成本<b>0.55%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>应付票据（亿元）</td><td>1.93</td><td>3.25</td><td>4.50</td><td>6.71</td><td>4.86</td><td>6.47</td><td>11.64</td><td>14.38</td><td>12.56</td><td>20.02</td></tr>
+                <tr><td>应付账款（亿元）</td><td>5.33</td><td>5.97</td><td>10.42</td><td>9.26</td><td>11.80</td><td>12.49</td><td>16.24</td><td>22.97</td><td>32.44</td><td>31.13</td></tr>
+                <tr><td>应付票据占比</td><td>36.26%</td><td>54.37%</td><td>43.17%</td><td>72.45%</td><td>41.17%</td><td>51.82%</td><td>71.66%</td><td>62.59%</td><td>38.72%</td><td>64.31%</td></tr>
+                <tr><td>应付款项（亿元）</td><td>7.27</td><td>9.22</td><td>14.92</td><td>15.98</td><td>16.65</td><td>18.96</td><td>27.87</td><td>37.35</td><td>45.00</td><td>51.15</td></tr>
+                <tr><td>应付款项 ÷ 销货成本</td><td>66.98%</td><td>57.02%</td><td>61.40%</td><td>59.33%</td><td>58.18%</td><td>54.65%</td><td>69.54%</td><td>62.78%</td><td>77.05%</td><td>82.67%</td></tr>
+                <tr><td>预付账款（亿元）</td><td>0.22</td><td>0.49</td><td>0.50</td><td>0.46</td><td>0.44</td><td>0.48</td><td>1.80</td><td>0.54</td><td>0.31</td><td>0.34</td></tr>
+                <tr><td>预付账款 ÷ 销货成本</td><td>2.07%</td><td>3.06%</td><td>2.05%</td><td>1.70%</td><td>1.55%</td><td>1.40%</td><td>4.50%</td><td>0.91%</td><td>0.53%</td><td>0.55%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">03</span>
+          <h3 class="dim-title">固定资产利用状况和盈利质量分析</h3>
+        </div>
+        <p class="dim-lead">重资产模式的真正代价不在周转率，而在每年刚性发生的折旧摊销。</p>
+        <p class="dim-body">固定资产周转率从 2017 年高点 2.00 降至 2025 年的 1.56，反映 2019–2021 年"资本开支先行、收入利润滞后"的扩张阵痛。但近年固定资产产出比稳定在 1.2–1.4，说明数据中心与储能投入已转化为扎实产出，未严重闲置。核心逻辑是"用上游资金建自己重资产"，代价是折旧摊销集中爆发，长期压制净利润率。</p>
+        <div class="chips">
+          <span class="chip">周转率<b>1.56 次</b></span>
+          <span class="chip">产出能力<b>1.28</b></span>
+          <span class="chip">产能吻合度<b>1.19</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>固定资产周转率（次）</td><td>1.51</td><td>2.00</td><td>1.99</td><td>1.74</td><td>1.29</td><td>1.27</td><td>1.28</td><td>1.77</td><td>1.66</td><td>1.56</td></tr>
+                <tr><td>固定资产产出能力</td><td>1.18</td><td>1.57</td><td>1.68</td><td>1.40</td><td>1.02</td><td>1.02</td><td>1.13</td><td>1.45</td><td>1.39</td><td>1.28</td></tr>
+                <tr><td>产能与需求吻合度</td><td>0.96</td><td>1.34</td><td>1.41</td><td>1.21</td><td>0.89</td><td>0.90</td><td>0.91</td><td>1.30</td><td>1.25</td><td>1.19</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">04</span>
+          <h3 class="dim-title">从应付票据和应付账款变动看经营质量信息</h3>
+        </div>
+        <p class="dim-lead">结构在切换——纯商业信用在收缩，银行信用在扩张。</p>
+        <p class="dim-body">应付账款 ÷ 销货成本从 2024 年的 55.55% 降至 50.32%，应付票据 ÷ 销货成本从 21.51% 升至 32.36%。开汇票不流出现金，但到期兑付是一次性刚性流出，短期调度压力更大。这未必是"压榨到极限"的信号，更可能是供应商开始要求更可靠的结算方式。</p>
+        <div class="chips">
+          <span class="chip">应付账款 ÷ 成本<b>50.32%</b></span>
+          <span class="chip">应付票据 ÷ 成本<b>32.36%</b></span>
+          <span class="chip">应付票据占比<b>64.31%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>应付票据（亿元）</td><td>1.93</td><td>3.25</td><td>4.50</td><td>6.71</td><td>4.86</td><td>6.47</td><td>11.64</td><td>14.38</td><td>12.56</td><td>20.02</td></tr>
+                <tr><td>应付票据 ÷ 销货成本</td><td>17.83%</td><td>20.08%</td><td>18.52%</td><td>24.93%</td><td>16.97%</td><td>18.65%</td><td>29.03%</td><td>24.17%</td><td>21.51%</td><td>32.36%</td></tr>
+                <tr><td>应付账款（亿元）</td><td>5.33</td><td>5.97</td><td>10.42</td><td>9.26</td><td>11.80</td><td>12.49</td><td>16.24</td><td>22.97</td><td>32.44</td><td>31.13</td></tr>
+                <tr><td>应付账款 ÷ 销货成本</td><td>49.16%</td><td>36.93%</td><td>42.88%</td><td>34.40%</td><td>41.21%</td><td>36.00%</td><td>40.51%</td><td>38.61%</td><td>55.55%</td><td>50.32%</td></tr>
+                <tr><td>销货成本（亿元）</td><td>10.85</td><td>16.17</td><td>24.30</td><td>26.93</td><td>28.62</td><td>34.69</td><td>40.09</td><td>59.49</td><td>58.40</td><td>61.87</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ---------- TAB 2 ---------- -->
+    <div class="tab-panel" data-panel="profit">
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">05</span>
+          <h3 class="dim-title">收入、应收账款和存货之间的联系</h3>
+        </div>
+        <p class="dim-lead">用更宽松的结算换订单，用更保守的备货控风险。</p>
+        <p class="dim-body">2025 年营收增 1.57%，应收款项增 15.08%，存货降 22.38%。2022 年存货增速曾出现超 100% 的畸高脉冲而营收仅增 16%，存在积压与跌价隐患。2024–2025 年营收停滞、应收与存货增速双双大幅回落，说明扩张周期结束，转为被动去库存与加大催收。</p>
+        <div class="chips">
+          <span class="chip">营收增速<b>+1.57%</b></span>
+          <span class="chip">应收增速<b>+15.08%</b></span>
+          <span class="chip">存货增速<b>−22.38%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>营业收入增长率</td><td>—</td><td>36.29%</td><td>42.47%</td><td>12.58%</td><td>7.71%</td><td>16.75%</td><td>16.09%</td><td>44.13%</td><td>−3.00%</td><td>1.57%</td></tr>
+                <tr><td>应收款项增长率</td><td>—</td><td>39.09%</td><td>32.86%</td><td>4.82%</td><td>7.88%</td><td>22.67%</td><td>1.72%</td><td>39.32%</td><td>10.36%</td><td>15.08%</td></tr>
+                <tr><td>存货（亿元）</td><td>2.47</td><td>2.75</td><td>4.80</td><td>4.18</td><td>4.28</td><td>4.70</td><td>9.81</td><td>7.11</td><td>6.61</td><td>5.13</td></tr>
+                <tr><td>存货增长率</td><td>—</td><td>11.72%</td><td>74.22%</td><td>−12.85%</td><td>2.33%</td><td>9.75%</td><td>108.86%</td><td>−27.56%</td><td>−6.97%</td><td>−22.38%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">06</span>
+          <h3 class="dim-title">毛利分析</h3>
+        </div>
+        <p class="dim-lead">毛利率的"企稳"是低基数上的企稳，不是竞争力修复。</p>
+        <p class="dim-body">整体毛利率从 2016 年的 37.25% 长线下滑至 2025 年的 24.56%，核心新能源产品毛利率从 33.47% 暴跌至 17.87%。与之相反，存货周转率从 4.34 次飙升至 12.00 次，公司正通过极致周转对冲单位利润萎缩。科华已告别高毛利时代，若价格战延续，单靠提速难以掩盖盈利质量的实质性衰退。</p>
+        <div class="chips">
+          <span class="chip">毛利率<b>24.56%</b></span>
+          <span class="chip">新能源毛利率<b>17.87%</b></span>
+          <span class="chip">存货周转率<b>12.00 次</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>整体毛利率</td><td>37.25%</td><td>33.72%</td><td>29.96%</td><td>31.02%</td><td>31.84%</td><td>29.21%</td><td>29.47%</td><td>27.34%</td><td>25.20%</td><td>24.56%</td></tr>
+                <tr><td>新能源产品毛利率</td><td>33.47%</td><td>28.04%</td><td>27.51%</td><td>22.68%</td><td>30.44%</td><td>23.87%</td><td>23.15%</td><td>21.94%</td><td>16.78%</td><td>17.87%</td></tr>
+                <tr><td>存货周转率（次）</td><td>4.34</td><td>5.81</td><td>5.02</td><td>6.38</td><td>6.64</td><td>7.33</td><td>4.06</td><td>8.32</td><td>8.78</td><td>12.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">07</span>
+          <h3 class="dim-title">企业利润自身结构分析</h3>
+        </div>
+        <p class="dim-lead">利润表弱、现金流强，差额被折旧和减值吃掉。</p>
+        <p class="dim-body">2025 年核心利润约 5.76 亿元，显著高于账面营业利润 4.33 亿元；净利润 4.29 亿元，经营现金流 11.62 亿元，是净利润的 2.7 倍。主因是每年 6–7 亿元折旧摊销作为非付现成本"吃掉"账面利润，但钱已实打实收回。核心利润率降至 7.1%，赚钱能力仍在，难回早年高毛利巅峰。</p>
+        <div class="chips">
+          <span class="chip">核心利润<b>5.76 亿元</b></span>
+          <span class="chip">营业利润<b>4.33 亿元</b></span>
+          <span class="chip">经营现金流<b>11.62 亿元</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>营业利润（亿元）</td><td>1.41</td><td>2.26</td><td>1.22</td><td>2.49</td><td>4.44</td><td>3.76</td><td>3.76</td><td>5.90</td><td>3.12</td><td>4.33</td></tr>
+                <tr><td>投资收益（亿元）</td><td>0.13</td><td>2.57</td><td>0.12</td><td>0.02</td><td>0.06</td><td>1.06</td><td>−0.004</td><td>−0.12</td><td>0.04</td><td>0.05</td></tr>
+                <tr><td>营业外收支（亿元）</td><td>0.25</td><td>−0.008</td><td>0.009</td><td>−0.11</td><td>−0.027</td><td>0.024</td><td>−0.58</td><td>−0.029</td><td>−0.009</td><td>−0.04</td></tr>
+                <tr><td>净利润（亿元）</td><td>1.65</td><td>4.40</td><td>0.91</td><td>2.16</td><td>3.91</td><td>4.49</td><td>2.65</td><td>5.21</td><td>3.28</td><td>4.29</td></tr>
+                <tr><td>核心利润（亿元）</td><td>1.62</td><td>2.50</td><td>3.03</td><td>3.82</td><td>5.29</td><td>5.13</td><td>5.59</td><td>7.23</td><td>5.27</td><td>5.76</td></tr>
+                <tr><td>经营活动现金流（亿元）</td><td>2.88</td><td>1.68</td><td>3.28</td><td>7.68</td><td>5.72</td><td>8.18</td><td>15.95</td><td>14.02</td><td>15.12</td><td>11.62</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">08</span>
+          <h3 class="dim-title">经营资产与对外投资资产相对获利能力</h3>
+        </div>
+        <p class="dim-lead">主业是唯一还在产生正回报的资产。</p>
+        <p class="dim-body">经营资产获利能力稳定在 5% 左右（2025 年 5.29%），对外投资获利能力从 2017 年的 4.38 倍高位一路滑落至 2025 年的 0.43%，近乎归零。过去的对外布局没有形成第二增长曲线。</p>
+        <div class="chips">
+          <span class="chip">经营资产获利<b>5.29%</b></span>
+          <span class="chip">对外投资获利<b>0.43%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>经营资产获利能力</td><td>3.58%</td><td>5.08%</td><td>4.80%</td><td>5.82%</td><td>7.36%</td><td>6.26%</td><td>6.27%</td><td>7.39%</td><td>5.26%</td><td>5.29%</td></tr>
+                <tr><td>对外投资资产获利能力</td><td>9.87%</td><td>437.51%</td><td>57.26%</td><td>0.81%</td><td>19.12%</td><td>43.02%</td><td>−0.70%</td><td>−2.37%</td><td>0.54%</td><td>0.43%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ---------- TAB 3 ---------- -->
+    <div class="tab-panel" data-panel="cash">
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">09</span>
+          <h3 class="dim-title">现金流量表比率分析</h3>
+        </div>
+        <p class="dim-lead">覆盖资本开支没问题，覆盖负债的能力在下降。</p>
+        <p class="dim-body">2025 年经营现金流 11.62 亿元，购建长期资产支出 3.44 亿元，覆盖后余量约 8.18 亿元。但"负债总额 ÷ 经营现金流"由 5.28 倍升至 6.51 倍——负债总额在降（资产负债率 62.46% → 53.59%），经营现金流降得更快，覆盖倍数反而恶化。</p>
+        <div class="chips">
+          <span class="chip">债务保障率<b>6.51 倍</b></span>
+          <span class="chip">固定资产再投资率<b>0.30</b></span>
+          <span class="chip">现金流满足率<b>−1.35</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>现金流量满足率</td><td>−0.28</td><td>−0.20</td><td>−0.43</td><td>−1.02</td><td>−1.50</td><td>−1.13</td><td>−3.86</td><td>−1.26</td><td>−1.44</td><td>−1.35</td></tr>
+                <tr><td>固定资产再投资率</td><td>2.93</td><td>3.47</td><td>2.02</td><td>0.97</td><td>1.05</td><td>0.70</td><td>0.37</td><td>0.22</td><td>0.21</td><td>0.30</td></tr>
+                <tr><td>债务保障率</td><td>6.27</td><td>15.19</td><td>12.18</td><td>5.72</td><td>8.45</td><td>7.16</td><td>3.80</td><td>5.25</td><td>5.28</td><td>6.51</td></tr>
+                <tr><td>股利支付率（经营现金流÷股利）</td><td>3.54</td><td>0.60</td><td>1.21</td><td>4.72</td><td>4.13</td><td>19.68</td><td>69.10</td><td>25.31</td><td>32.75</td><td>4.51</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">10</span>
+          <h3 class="dim-title">现金流量有效性</h3>
+        </div>
+        <p class="dim-lead">收现率没变，但最终留下的净现金变少了。</p>
+        <p class="dim-body">销售收现率长期接近 100%（2025 年 99.43%），利润含金量极高。但销售净现率从 19.49% 降至 14.24%，资本现金收益率从 31.48% 降至 17.75%。差额在经营性应收的膨胀和经营性应付的刚性化。</p>
+        <div class="chips">
+          <span class="chip">销售收现率<b>99.43%</b></span>
+          <span class="chip">销售净现率<b>14.24%</b></span>
+          <span class="chip">盈余现金保障<b>2.71 倍</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>销售收现率（倍）</td><td>1.06</td><td>0.90</td><td>0.89</td><td>1.03</td><td>0.96</td><td>0.95</td><td>1.00</td><td>0.86</td><td>0.98</td><td>0.99</td></tr>
+                <tr><td>盈余现金保障倍数</td><td>1.74</td><td>0.38</td><td>3.61</td><td>3.55</td><td>1.47</td><td>1.82</td><td>6.02</td><td>2.69</td><td>4.60</td><td>2.71</td></tr>
+                <tr><td>现金周转次数（次）</td><td>1.32</td><td>2.18</td><td>3.83</td><td>6.16</td><td>5.16</td><td>8.75</td><td>9.29</td><td>7.90</td><td>7.62</td><td>7.73</td></tr>
+                <tr><td>流动资产现金周转次数</td><td>0.65</td><td>0.76</td><td>0.97</td><td>1.22</td><td>1.17</td><td>1.20</td><td>1.27</td><td>1.15</td><td>1.13</td><td>0.99</td></tr>
+                <tr><td>销售净现率</td><td>16.88%</td><td>6.95%</td><td>9.55%</td><td>19.85%</td><td>13.73%</td><td>16.80%</td><td>28.23%</td><td>17.22%</td><td>19.49%</td><td>14.24%</td></tr>
+                <tr><td>资金现金报酬率</td><td>5.72%</td><td>2.70%</td><td>4.37%</td><td>9.81%</td><td>6.87%</td><td>8.54%</td><td>15.98%</td><td>11.81%</td><td>11.82%</td><td>8.24%</td></tr>
+                <tr><td>资本现金收益率</td><td>8.91%</td><td>4.58%</td><td>9.32%</td><td>22.32%</td><td>16.39%</td><td>21.98%</td><td>40.73%</td><td>31.08%</td><td>31.48%</td><td>17.75%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">11</span>
+          <h3 class="dim-title">由经营活动现金流量看竞争力</h3>
+        </div>
+        <p class="dim-lead">"增利不增现"的实质是利润靠资产负债表垫付。</p>
+        <p class="dim-body">2025 年净利润增 30.63%，经营现金流降 23.14%。拖累项明确：经营性应收与应付净变化从 2024 年贡献约 3.64 亿元转为 2025 年占用约 2.32 亿元，同比形成约 5.97 亿元负向变化。应收票据激增 368.91% 就是垫付的凭证。</p>
+        <div class="chips">
+          <span class="chip">净利润增速<b>+30.63%</b></span>
+          <span class="chip">经营现金流增速<b>−23.14%</b></span>
+          <span class="chip">应收票据增速<b>+368.91%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>净利润增长率</td><td>—</td><td>166.86%</td><td>−79.34%</td><td>137.70%</td><td>80.60%</td><td>14.82%</td><td>−40.97%</td><td>96.70%</td><td>−36.94%</td><td>30.63%</td></tr>
+                <tr><td>经营活动现金流增长率</td><td>—</td><td>−41.77%</td><td>95.79%</td><td>134.15%</td><td>−25.50%</td><td>42.87%</td><td>95.06%</td><td>−12.11%</td><td>7.84%</td><td>−23.14%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">12</span>
+          <h3 class="dim-title">股东权益变动表看出竞争力</h3>
+        </div>
+        <p class="dim-lead">扩张重新依赖外部权益资本的补充。</p>
+        <p class="dim-body">留存收益 ÷ 股东权益从 2023 年的 43.82% 升至 2024 年的 46.57% 后，2025 年回落至 39.76%。2025 年资本公积增加，说明内生造血对权益的增厚在放缓，最新一年的扩张重新依赖外部权益资本。</p>
+        <div class="chips">
+          <span class="chip">留存收益 ÷ 权益<b>39.76%</b></span>
+          <span class="chip">2024 年<b>46.57%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>留存收益 ÷ 股东权益</td><td>21.87%</td><td>28.71%</td><td>24.26%</td><td>22.95%</td><td>28.88%</td><td>34.85%</td><td>38.10%</td><td>43.82%</td><td>46.57%</td><td>39.76%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">17</span>
+          <h3 class="dim-title">从融资顺序看企业前景</h3>
+        </div>
+        <p class="dim-lead">总体杠杆降低，但负债结构明显向短期集中。</p>
+        <p class="dim-body">资产负债率由 62.46% 降至 53.59%，负债总额减少约 4.29 亿元；但非流动负债减少约 15.92 亿元，流动负债增加约 11.63 亿元。流动负债占总负债比例由 67.39% 升至 86.60%，经营现金流同期下降 23.14%。短期付款安排更依赖回款和现金调度。</p>
+        <div class="chips">
+          <span class="chip">资产负债率<b>53.59%</b></span>
+          <span class="chip">流动负债占比<b>86.60%</b></span>
+          <span class="chip">经营现金流<b>−23.14%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">原始数据仅提供 2024A–2025A 的负债结构对比口径</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>资产负债率</td><td>62.46%</td><td>53.59%</td></tr>
+                <tr><td>负债总额变动</td><td>—</td><td>−4.29 亿元</td></tr>
+                <tr><td>非流动负债变动</td><td>—</td><td>−15.92 亿元</td></tr>
+                <tr><td>流动负债变动</td><td>—</td><td>+11.63 亿元</td></tr>
+                <tr><td>流动负债 ÷ 总负债</td><td>67.39%</td><td>86.60%</td></tr>
+                <tr><td>经营现金流增长率</td><td>7.84%</td><td>−23.14%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ---------- TAB 4 ---------- -->
+    <div class="tab-panel" data-panel="market">
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">13</span>
+          <h3 class="dim-title">市场价值</h3>
+        </div>
+        <p class="dim-lead">从 42 亿到 286 亿，是转型预期的定价；当前回撤，是预期向现金流现实的回归。</p>
+        <p class="dim-body">市值从 2018 年低点 42.10 亿元狂飙至 2025 年的 286.21 亿元，创十年新高，资本市场给足了从传统制造向"新能源 + AI 算力"双轮驱动转型的估值溢价。</p>
+        <div class="chips">
+          <span class="chip">市值<b>286.21 亿元</b></span>
+          <span class="chip">2018 年<b>42.10 亿元</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>市场价值（亿元）</td><td>116.14</td><td>85.25</td><td>42.10</td><td>44.17</td><td>103.11</td><td>167.83</td><td>230.28</td><td>127.76</td><td>133.49</td><td>286.21</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">14</span>
+          <h3 class="dim-title">市值与净值比显示成长空间</h3>
+        </div>
+        <p class="dim-lead">46 倍 PE 不是在为当前业绩定价，是在为转型期权定价。</p>
+        <p class="dim-body">十年市盈率宽幅震荡、无单边趋势：2018 年 34.44 倍、2022 年 63.72 倍、2025 年 46.14 倍。估值中枢被转型预期推高，又在业绩释放与利润回落的交替中剧烈波动。当前估值反映市场对利润下滑的担忧与对新产能（液冷 / 储能）未来兑现的高预期之间的博弈。</p>
+        <div class="chips">
+          <span class="chip">P/E<b>46.14 倍</b></span>
+          <span class="chip">2022 年<b>63.72 倍</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>P/E（倍）</td><td>44.64</td><td>11.84</td><td>34.44</td><td>14.67</td><td>18.57</td><td>26.40</td><td>63.72</td><td>17.35</td><td>29.32</td><td>46.14</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">15</span>
+          <h3 class="dim-title">现金股利</h3>
+        </div>
+        <p class="dim-lead">分红反弹，但需警惕抽血压力。</p>
+        <p class="dim-body">每股现金股利从 2024 年的 0.10 元升至 2025 年的 0.50 元，总现金股利 2.58 亿元。十年分红呈"V 型"：2019–2023 年因重资产建设缩水，2025 年资本开支放缓后强势反弹。在"增利不增现"背景下，高分红对现金流形成抽血。</p>
+        <div class="chips">
+          <span class="chip">每股股利<b>0.50 元</b></span>
+          <span class="chip">总股利<b>2.58 亿元</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>总现金股利（亿元）</td><td>0.81</td><td>2.79</td><td>2.72</td><td>1.63</td><td>1.38</td><td>0.42</td><td>0.23</td><td>0.55</td><td>0.46</td><td>2.58</td></tr>
+                <tr><td>每股现金股利（元）</td><td>0.30</td><td>1.00</td><td>1.00</td><td>0.60</td><td>0.30</td><td>0.09</td><td>0.05</td><td>0.12</td><td>0.10</td><td>0.50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="dim-card">
+        <div class="dim-head">
+          <span class="dim-no">16</span>
+          <h3 class="dim-title">稳定的股利与净利比</h3>
+        </div>
+        <p class="dim-lead">分红政策缺乏连续性，高度服从扩张周期。</p>
+        <p class="dim-body">股利支付率从 2024 年的 14.06% 跳升至 2025 年的 60.07%。分子（分红额）增 4.58 倍，分母（净利润）只增 32.62%——分红增加主要来自分配比例的提高，而非盈利能力的改善。2018 年因净利润暴跌导致分红比例畸高，2021–2023 年因重资产投入降至个位数。</p>
+        <div class="chips">
+          <span class="chip">股利 ÷ 净利润<b>60.07%</b></span>
+          <span class="chip">2024 年<b>14.06%</b></span>
+        </div>
+        <button class="dim-toggle" type="button" aria-expanded="false"><span>查看数据表</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="dim-table" hidden>
+          <p class="dim-table-note">2016A–2025A 完整十年数据 · 横向滑动查看全部年份</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>2016A</th><th>2017A</th><th>2018A</th><th>2019A</th><th>2020A</th><th>2021A</th><th>2022A</th><th>2023A</th><th>2024A</th><th>2025A</th></tr></thead>
+              <tbody>
+                <tr><td>股利 ÷ 净利润</td><td>49.26%</td><td>63.45%</td><td>298.36%</td><td>75.31%</td><td>35.45%</td><td>9.26%</td><td>8.72%</td><td>10.64%</td><td>14.06%</td><td>60.07%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= 跟踪锚点 ================= -->
+<section class="section" id="anchors">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-kicker">后续跟踪</div>
+      <h2 class="section-title">三个锚点就够了</h2>
+      <p class="section-desc">不需要看太多指标，这三个数字决定当前 46 倍 PE 是在"消化估值"还是"透支预期"。</p>
+    </div>
+    <div class="party-grid">
+      <div class="anchor-card">
+        <span class="anchor-no">锚点 01</span>
+        <h3>应收票据的到期兑付</h3>
+        <p>2025 年应收票据净额增至 3.51 亿元，同比增 368.91%。这些票据能否在 2026 年顺利转化为现金，决定短期流动性调度空间是否收窄。</p>
+      </div>
+      <div class="anchor-card">
+        <span class="anchor-no">锚点 02</span>
+        <h3>新能源毛利率能否站稳 18%</h3>
+        <p>2025 年回升至 17.87%，仍不足 18%。这决定"高周转对冲低毛利"的策略还能撑多久。</p>
+      </div>
+      <div class="anchor-card">
+        <span class="anchor-no">锚点 03</span>
+        <h3>经营现金流能否回到 14 亿以上</h3>
+        <p>2025 年 11.62 亿元，同比下降 23.14%。这决定当前估值是在消化，还是在透支。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 最终判断 ================= -->
+<section class="section" id="verdict" style="padding-top:0">
+  <div class="wrap">
+    <div class="verdict">
+      <div class="section-kicker">最终判断</div>
+      <h2>不是"变差了"，是"从进攻切换到守成"</h2>
+      <p>科华的主业底盘（智算中心 43.17% + 清洁能源 46.56%）是真实的，UPS 全球份额、储能 PCS 出货量等行业地位是真实的，销售收现率近 100% 的利润含金量也是真实的。</p>
+      <p>但 2025 年年报暴露的结构性信号更值得关注：<strong>公司正在用更宽松的结算条件维持收入规模，用减值和折旧消化重资产代价，用提高分红比例（60.07%）对冲现金流下滑的观感。</strong>这三件事同时发生，指向同一个方向——经营层面的自由现金流创造能力在收窄，财务层面的腾挪空间在变薄。</p>
+      <p>公司不是"变差了"，而是<strong>从扩张期的进攻姿态，被迫切换到守成期的调度姿态</strong>。这个切换能否顺利完成，取决于应收票据的兑付、新能源毛利率的企稳、以及经营现金流的修复。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>数据来源：公司 2016–2025 年年度报告；指标口径见各维度数据表。第 17 项原始数据仅提供 2024–2025 年负债结构对比口径。本页仅为财务分析，不构成投资建议。</p>
+    <p class="footer-meta">科华数据 · 个股分析</p>
+  </div>
+</footer>
+
+<button class="to-top" type="button" aria-label="返回顶部">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+/* ========== 图表 ========== */
+const YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+
+const CHART_DATA = [
+  {
+    el:'chart-margin', title:'整体毛利率', color:'#1B4B7A',
+    data:[37.25,33.72,29.96,31.02,31.84,29.21,29.47,27.34,25.20,24.56],
+    yFmt:v=>v.toFixed(1)+'%', tFmt:v=>v.toFixed(2)+'%'
+  },
+  {
+    el:'chart-cash', title:'经营活动现金流', color:'#1B4B7A',
+    data:[2.88,1.68,3.28,7.68,5.72,8.18,15.95,14.02,15.12,11.62],
+    yFmt:v=>v.toFixed(1)+'亿', tFmt:v=>v.toFixed(2)+' 亿元'
+  },
+  {
+    el:'chart-ar', title:'应收款项 ÷ 销售收入', color:'#B4692E',
+    data:[51.76,50.87,47.44,44.17,44.24,46.48,40.73,39.37,45.60,49.89],
+    yFmt:v=>v.toFixed(0)+'%', tFmt:v=>v.toFixed(2)+'%'
+  },
+  {
+    el:'chart-ap', title:'应付款项 ÷ 销货成本', color:'#B4692E',
+    data:[66.98,57.02,61.40,59.33,58.18,54.65,69.54,62.78,77.05,82.67],
+    yFmt:v=>v.toFixed(0)+'%', tFmt:v=>v.toFixed(2)+'%'
+  }
+];
+
+let tipEl = null;
+function ensureTip(){
+  if(!tipEl){
+    tipEl = document.createElement('div');
+    tipEl.className = 'tip';
+    document.body.appendChild(tipEl);
+  }
+  return tipEl;
+}
+function showTip(ev, text){
+  const t = ensureTip();
+  t.textContent = text;
+  t.style.left = ev.clientX + 'px';
+  t.style.top = ev.clientY + 'px';
+  t.style.opacity = 1;
+}
+function hideTip(){
+  if(tipEl) tipEl.style.opacity = 0;
+}
+
+function drawChart(c, host, W){
+  const H = W < 420 ? 200 : 240;
+  const P = {l:46, r:14, t:18, b:28};
+  const data = c.data;
+  const min = Math.min(...data), max = Math.max(...data);
+  const pad = (max - min) * 0.2 || 1;
+  const lo = min - pad, hi = max + pad;
+
+  const x = i => P.l + (W - P.l - P.r) * i / (data.length - 1);
+  const y = v => H - P.b - (v - lo) / (hi - lo) * (H - P.t - P.b);
+
+  let g = '';
+
+  const steps = 3;
+  for(let i = 0; i <= steps; i++){
+    const v = lo + (hi - lo) * i / steps;
+    const yy = y(v);
+    g += `<line x1="${P.l}" y1="${yy.toFixed(1)}" x2="${W - P.r}" y2="${yy.toFixed(1)}" stroke="#EDF1F5" stroke-width="1"/>`;
+    g += `<text x="${P.l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#8296A8">${c.yFmt(v)}</text>`;
+  }
+
+  const idxs = W < 420 ? [0,4,9] : [0,2,4,6,8,9];
+  idxs.forEach(i => {
+    g += `<text x="${x(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#8296A8">${YEARS[i]}</text>`;
+  });
+
+  let d = '';
+  data.forEach((v, i) => { d += (i === 0 ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; });
+  const area = d + `L${x(data.length - 1).toFixed(1)} ${H - P.b} L${x(0).toFixed(1)} ${H - P.b} Z`;
+
+  g += `<path d="${area}" fill="${c.color}" opacity="0.07"/>`;
+  g += `<path d="${d}" fill="none" stroke="${c.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  data.forEach((v, i) => {
+    const last = i === data.length - 1;
+    g += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${last ? 4 : 2.5}" fill="#fff" stroke="${c.color}" stroke-width="2"/>`;
+    g += `<circle class="hit" data-i="${i}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="12" fill="transparent"/>`;
+  });
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.style.maxWidth = '100%';
+  svg.style.height = 'auto';
+  svg.style.display = 'block';
+  svg.innerHTML = g;
+  host.innerHTML = '';
+  host.appendChild(svg);
+
+  svg.querySelectorAll('.hit').forEach(el => {
+    const i = +el.dataset.i;
+    const txt = `${YEARS[i]} · ${c.tFmt(data[i])}`;
+    el.addEventListener('mouseenter', ev => showTip(ev, txt));
+    el.addEventListener('mousemove', ev => showTip(ev, txt));
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function renderCharts(){
+  CHART_DATA.forEach(c => {
+    const host = document.getElementById(c.el);
+    if(!host) return;
+    const W = Math.max(260, Math.min(640, host.clientWidth || 520));
+    drawChart(c, host, W);
+  });
+}
+
+/* ========== Tab 切换 ========== */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('is-active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const panel = document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`);
+    if(panel) panel.classList.add('is-active');
+  });
+});
+
+/* ========== 折叠数据表 ========== */
+document.querySelectorAll('.dim-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const panel = btn.nextElementSibling;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    btn.querySelector('span').textContent = open ? '查看数据表' : '收起数据表';
+    if(panel) panel.hidden = open;
+  });
+});
+
+/* ========== 返回顶部 ========== */
+const toTop = document.querySelector('.to-top');
+window.addEventListener('scroll', () => {
+  toTop.classList.toggle('show', window.scrollY > 500);
+}, {passive:true});
+toTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ========== 初始化 & 重绘 ========== */
+window.addEventListener('load', renderCharts);
+
+let rt = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(renderCharts, 220);
+});
+</script>
+</body>
+</html>
